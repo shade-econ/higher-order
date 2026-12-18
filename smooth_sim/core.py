@@ -43,6 +43,11 @@ def backward_iteration(Va, Pi, a_grid, e, beta, eis, sigma_xi, r, Z, Tr):
 
 
 @njit
+def marginal_utility(c, eis):
+    return 1/c if eis == 1 else c**(-1/eis)
+
+
+@njit
 def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
     """Return E[c(b+income)**(-1/eis)], with log(income) ~ N(mu, sigma_xi**2)."""
     EVa = np.zeros_like(b)
@@ -54,11 +59,11 @@ def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
     for i in range(first_unconstrained):
         # Split at m_endog[0]: below it c=m; above it consumption follows the spline.
         w, m = utils.integrate_lognormal_interval(b[i], mu, sigma_xi, 0, m_endog[0])
-        EVa[i] = w @ m**(-1/eis)
+        EVa[i] = w @ marginal_utility(m, eis)
 
         w, m = utils.integrate_lognormal_interval(b[i], mu, sigma_xi, m_endog[0], np.inf)
         c = spline.val_monotonic(q, m_endog, m)
-        EVa[i] += w @ c**(-1/eis)
+        EVa[i] += w @ marginal_utility(c, eis)
 
     # For the remaining asset points, the constraint never binds over this income
     # range, so all integrals use the same income nodes.
@@ -70,7 +75,7 @@ def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
         for j in range(len(income)):
             m = b[first_unconstrained:] + income[j]
             c = spline.val_monotonic(q, m_endog, m)
-            EVa[first_unconstrained:] += w[j] * c**(-1/eis)
+            EVa[first_unconstrained:] += w[j] * marginal_utility(c, eis)
 
     return EVa
 
