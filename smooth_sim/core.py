@@ -50,6 +50,7 @@ def marginal_utility(c, eis):
 @njit
 def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
     """Return E[c(b+income)**(-1/eis)], with log(income) ~ N(mu, sigma_xi**2)."""
+    cubics = spline.local_cubics(q, m_endog)
     EVa = np.zeros_like(b)
 
     # Separate asset points where the constraint can bind within the integration
@@ -62,7 +63,7 @@ def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
         EVa[i] = w @ marginal_utility(m, eis)
 
         w, m = utils.integrate_lognormal_interval(b[i], mu, sigma_xi, m_endog[0], np.inf)
-        c = spline.val_monotonic(q, m_endog, m)
+        c = spline.val_cubics_monotonic(cubics, m)
         EVa[i] += w @ marginal_utility(c, eis)
 
     # For the remaining asset points, the constraint never binds over this income
@@ -74,7 +75,7 @@ def expectation_lognormal_margutil(b, m_endog, q, mu, sigma_xi, eis):
         w, income = utils.integrate_lognormal_interval(0.0, mu, sigma_xi, 0.0, np.inf)
         for j in range(len(income)):
             m = b[first_unconstrained:] + income[j]
-            c = spline.val_monotonic(q, m_endog, m)
+            c = spline.val_cubics_monotonic(cubics, m)
             EVa[first_unconstrained:] += w[j] * marginal_utility(c, eis)
 
     return EVa
@@ -178,6 +179,7 @@ def forward_lognormal_cdf(qF, b, m_endog, mu, sigma_xi):
     qF represents the CDF on b; extend F as zero below b[0] and one above b[-1].
     The result is the cash-on-hand CDF evaluated at m_endog.
     """
+    cubics = spline.local_cubics(qF, b)
     Fnew = np.zeros_like(m_endog)
     log_min, log_max = mu - 8*sigma_xi, mu + 8*sigma_xi
     income_min = np.exp(log_min)
@@ -195,13 +197,13 @@ def forward_lognormal_cdf(qF, b, m_endog, mu, sigma_xi):
     weights, log_income = utils.integrate_normal_common_lower(
         mu, sigma_xi, log_min, np.log(m-b[0]))
     for w, x in zip(weights, log_income):
-        Fnew[lo:mid] += w * spline.val_monotonic(qF, b, m-np.exp(x))
+        Fnew[lo:mid] += w * spline.val_cubics_monotonic(cubics, m-np.exp(x))
 
     # mid:hi: share one rule over the integration range; w,x are now scalars.
     m = m_endog[mid:hi]
     weights, log_income = utils.integrate_normal_interval(mu, sigma_xi, log_min, log_max)
     for w, x in zip(weights, log_income):
-        Fnew[mid:hi] += w * spline.val_monotonic(qF, b, m-np.exp(x))
+        Fnew[mid:hi] += w * spline.val_cubics_monotonic(cubics, m-np.exp(x))
 
     # From hi onward, split at income=m-b[-1]: F=1 below it, spline above it.
     # Enforce F=1 beyond the grid: spline extrapolation can destabilize repeated iterations.

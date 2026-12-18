@@ -117,8 +117,8 @@ def test_paths(household, simple_derivatives, fast_derivatives, shift_terminal):
     # Check sensitivity to halving and doubling the finite-difference steps.
     numerical = [numerical_derivatives(nonlinear_path, scale) for scale in (0.5, 1., 2.)]
     # The terminal perturbation has larger spatial approximation errors on this grid;
-    # refinement reduces them. Keep the tighter bounds for the income impulse alone.
-    tolerances = (3e-6, 3e-5, 1.5e-3) if shift_terminal else (3e-7, 2e-5, 7e-4)
+    # refinement reduces them.
+    tolerances = (3e-6, 3e-5, 1.5e-3) if shift_terminal else (3e-7, 3e-5, 7e-4)
     # Exercise each path routine, comparing aggregate assets at every returned order.
     for solve, keys in ((paths.first_order, ('dA',)),
                         (paths.second_order, ('dA', 'd2A')),

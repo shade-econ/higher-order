@@ -101,6 +101,27 @@ def val_monotonic_with_der3(q, xgrid, xs):
     return ys, y_derivs, y2_derivs, y3_derivs
 
 @njit
+def local_cubics(q, xgrid):
+    """Expand each cubic about its right endpoint, using derivatives from the left."""
+    # Skip all four copies of the first knot and three of the last.
+    right = make_knots(xgrid)[4:-3]
+    y, d1, d2, d3 = val_monotonic_with_der3(q, xgrid, right)
+    return right, y, d1, d2/2, d3/6
+
+@njit
+def val_cubics_monotonic(cubics, xs):
+    """Evaluate the piecewise cubic at sorted xs."""
+    right, c0, c1, c2, c3 = cubics
+    ys = np.empty_like(xs)
+    j = 0
+    for i, x in enumerate(xs):
+        while j+1 < len(right) and x > right[j]:
+            j += 1
+        dx = x-right[j]
+        ys[i] = c0[j] + dx*(c1[j] + dx*(c2[j] + dx*c3[j]))
+    return ys
+
+@njit
 def val_der(q, xgrid, xs):
     t = make_knots(xgrid)
     ys = np.empty(len(xs))

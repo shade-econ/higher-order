@@ -18,6 +18,8 @@ def test_core_against_scipy(n):
     # Compare values and first two derivatives, including knots and extrapolation.
     xs = np.sort(np.r_[x, np.linspace(x[0]-.1, x[-1]+.1, 101)])
     reference = CubicSpline(x, y)  # Default not-a-knot boundary conditions.
+    cubics = core.local_cubics(q, x)
+    assert_allclose(core.val_cubics_monotonic(cubics, xs), reference(xs), rtol=1e-12, atol=1e-12)
     actual = core.val_monotonic_with_der2(q, x, xs)
     for order in range(3):
         assert_allclose(actual[order], reference(xs, order), rtol=1e-10, atol=1e-10)
