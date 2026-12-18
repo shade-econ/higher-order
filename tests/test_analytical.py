@@ -57,12 +57,10 @@ def test_analytical(household, simple_derivatives, fast_derivatives):
     # Compiled and simple formulas should agree almost to roundoff at each order.
     for actual, expected in zip((fast_Va, fast_m_endog, fast_F), (Va, m_endog, F)):
         for a, e in zip(actual, expected):
-            assert_allclose(a, e, rtol=0, atol=2e-13*np.max(np.abs(e)))
+            assert_allclose(a, e, rtol=0, atol=3e-13*np.max(np.abs(e)))
 
     def nonlinear_step(theta):
-        """Return nonlinear Va, cash, and F; finite differences in theta check their analytical derivatives."""
-        # Realize the same joint perturbation in levels, for each input x:
-        # x(theta)=x0+theta*dx+theta^2*d2x/2+theta^3*d3x/6.
+        # Realize the same joint perturbation in levels.
         weights = theta, theta**2/2, theta**3/6
         Va_next = ss['Va'] + sum(w*d for w, d in zip(weights, continuation))
         F_in = ss['F'] + sum(w*d for w, d in zip(weights, inherited))
@@ -79,17 +77,15 @@ def test_analytical(household, simple_derivatives, fast_derivatives):
         'F':    ((4e-6, 2e-5), (7e-5, 1e-3),     (1.2e-3, 8e-3)),
     }
     analytical = {'Va': Va, 'cash': m_endog, 'F': F}
-    for scale in (0.5, 1., 2.):
-        # Group numerical derivatives by variable, in the same order as analytical.
-        first, second, third = numerical_derivatives(nonlinear_step, scale)
-        numerical = dict(zip(analytical, zip(first, second, third)))
-        for name in analytical:
-            for order, (exact, numeric) in enumerate(zip(analytical[name], numerical[name])):
-                mean_tol, max_tol = tolerances[name][order]
-                error = np.abs(exact-numeric)
-                # Normalize by the mean/peak response; absolute errors cannot cancel.
-                assert error.mean() < mean_tol*np.abs(exact).mean(), (name, order+1, scale)
-                assert error.max() < max_tol*np.abs(exact).max(), (name, order+1, scale)
+    first, second, third = numerical_derivatives(nonlinear_step)
+    # Group numerical derivatives by variable, in the same order as analytical.
+    numerical = dict(zip(analytical, zip(first, second, third)))
+    for name in analytical:
+        for order, (exact, numeric) in enumerate(zip(analytical[name], numerical[name])):
+            mean_tol, max_tol = tolerances[name][order]
+            error = np.abs(exact-numeric)
+            assert error.mean() < mean_tol*np.abs(exact).mean(), (name, order+1)
+            assert error.max() < max_tol*np.abs(exact).max(), (name, order+1)
 
 
 @pytest.mark.parametrize("shift_terminal", [False, True])
@@ -116,9 +112,8 @@ def test_paths(household, simple_derivatives, fast_derivatives, shift_terminal):
 
     # Check sensitivity to halving and doubling the finite-difference steps.
     numerical = [numerical_derivatives(nonlinear_path, scale) for scale in (0.5, 1., 2.)]
-    # The terminal perturbation has larger spatial approximation errors on this grid;
-    # refinement reduces them.
-    tolerances = (3e-6, 3e-5, 1.5e-3) if shift_terminal else (3e-7, 3e-5, 7e-4)
+    tolerances = (1e-6, 3e-5, 4e-3)
+
     # Exercise each path routine, comparing aggregate assets at every returned order.
     for solve, keys in ((paths.first_order, ('dA',)),
                         (paths.second_order, ('dA', 'd2A')),

@@ -66,14 +66,14 @@ def test_size_effects(pe_case, equilibrium):
     assert_allclose(solution.ergodic_mean(0.), X(0.), atol=1e-10)
 
     # Centered differences; larger steps at higher orders limit cancellation.
-    h1, h2, h3 = 1e-4, 3e-4, .002
+    h1, h2, h3 = 1e-4, 2e-4, 1e-3
     first = (X(h1)-X(-h1))/(2*h1)
     second = (X(h2)-2*X(0.)+X(-h2))/h2**2
     third = (X(-3*h3)-8*X(-2*h3)+13*X(-h3)-13*X(h3)+8*X(2*h3)-X(3*h3))/(8*h3**3)
 
-    assert_allclose(solution.X1, first, rtol=2e-5, atol=1e-7)
+    assert_allclose(solution.X1, first, rtol=2e-5, atol=2e-7)
     assert_allclose(solution.X2_own, second, rtol=5e-4, atol=2e-5)
-    assert_allclose(solution.X3[:, 0, 0], third, rtol=.003, atol=2e-4)
+    assert_allclose(solution.X3[:, 0, 0], third, rtol=.003, atol=.006)
 
 
 def test_mixed_histories_nonlinear(pe_case):

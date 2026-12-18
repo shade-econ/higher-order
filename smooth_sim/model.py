@@ -3,7 +3,7 @@
 import numpy as np
 
 from . import core, utils
-from discrete_sim.sim_steady_state import discretize_assets, discretize_income, stationary_markov
+from discrete_sim.sim_steady_state import discretize_income, stationary_markov
 
 
 class Household:
@@ -170,7 +170,7 @@ def paper_calibration():
 
     # Fitted discount factors target A=4 (quarterly GDP=1) and impact MPC=0.2,
     # measured by a two-sided dZ=1e-4 income difference.
-    beta_types = np.array([0.9600600537357907, 0.9904871775270647])
+    beta_types = np.array([0.9600456173928007, 0.9904883288031965])
     Pi_beta = np.array([[0.995, 0.005], [0.005, 0.995]])
     # Independent beta and income transitions, with income states within each beta type.
     Pi = np.kron(Pi_beta, Pi_z)
@@ -178,10 +178,18 @@ def paper_calibration():
 
     # The column shape makes beta*Pi discount each current-state row.
     beta = np.repeat(beta_types, len(z))[:, np.newaxis]
-    a_grid = discretize_assets(0, 1000, 200)
+    a_grid = paper_asset_grid(200)
 
     r = 1.02**0.25-1  # Quarterly rate corresponding to 2% annually.
     Tr = 0.14
     Z = 1-r*4-0.17-Tr  # GDP less interest on bonds, government spending, and transfers.
     return dict(Pi=Pi, a_grid=a_grid, e=e, beta=beta, eis=1,
                 sigma_xi=sigma_xi, r=r, Z=Z, Tr=Tr)
+
+
+def paper_asset_grid(n):
+    """Apply double-exponential spacing to the square root of assets."""
+    u = np.linspace(0, np.log1p(np.log1p(np.sqrt(1000))), n)
+    a = np.expm1(np.expm1(u))**2
+    a[-1] = 1000
+    return a
