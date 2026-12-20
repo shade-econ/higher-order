@@ -87,7 +87,7 @@ The supplemental notebook A is separate from the main sequence, focusing on how 
   Finds that third order captures a wide range of economically relevant fiscal
   shocks accurately.
 - Shows that larger approximation errors arise mainly in the special situation where 
- most or all of the following are true: income shocks or tax cuts are extremely large, they have zero persistence, they are lump sum rather than proportional, and we are interested only in the first-quarter impact effect (rather than the cumulative effect over two or more quarters).
+ most or all of the following are true: income shocks or tax cuts are very large, they have zero persistence, they are lump sum rather than proportional, and we are interested only in the first-quarter impact effect (rather than the cumulative effect over two or more quarters).
 - Finds that third order performs well even for a stylized COVID-sized shock
   with persistence and a plausible mix of lump-sum and proportional income gains, which we view as providing
   a demanding stress test of perturbation.
@@ -98,7 +98,7 @@ The supplemental notebook A is separate from the main sequence, focusing on how 
 ## Requirements and runtime
 
 The code requires Python 3.10 or newer, NumPy, SciPy, Matplotlib, Numba, and a Jupyter notebook
-interface. Approximate runtimes on a laptop for notebooks 0, 1, 2, 3, and A are 1, 1, 2, 6, and 7 minutes, respectively, including all setup and initial compilation. (Notebook 3 computes a full third-order solution and uses it for simulation; notebook A is expensive mainly because it solves for fully nonlinear GE paths for many different shocks.)
+interface. Approximate runtimes on a laptop for notebooks 0, 1, 2, 3, and A are 0.5, 1, 2, 6, and 4 minutes, respectively, including all setup and initial compilation. (Notebook 3 computes a full third-order solution and uses it for simulation; notebook A is expensive mainly because it solves for fully nonlinear GE paths for many different shocks.)
 
 ## Repository structure
 
@@ -113,7 +113,7 @@ Supporting code and tests are organized in seven folders:
   the backward policy iteration and forward distribution iteration, respectively, with parallel derivations in the accompanying `.md` files.
 
 - `analytical_fast/` provides faster versions of the `Backward` and `Forward`
-  objects, used for the larger calculations in notebooks 2 and 3. It uses Numba compilation, evaluates several expectations together in one loop, and reuses intermediate results to improve speed at some cost to readability.
+  objects, used for the larger calculations in notebooks 2, 3, and A. It uses Numba compilation, evaluates several expectations together in one loop, and reuses intermediate results to improve speed at some cost to readability.
 
 - `sequence_space/` contains the sequence-space calculations. `jacobian.py`
   provides the asset-income Jacobian used throughout for GE computations.
