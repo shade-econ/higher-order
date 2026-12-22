@@ -1,7 +1,7 @@
 # Higher-order sequence space: an introduction
 
 These notebooks accompany [*Higher-Order Perturbation in Sequence Space: the
-Certainty Correspondence*](https://web.stanford.edu/~aauclert/higher_order_sequence_space.pdf), by Adrien Auclert, Rodolfo Rigato, Matthew Rognlie,
+Certainty Correspondence*](https://shade-econ.github.io/higher_order_sequence_space.pdf), by Adrien Auclert, Rodolfo Rigato, Matthew Rognlie,
 and Ludwig Straub. They introduce the paper's methods for its smooth
 standard incomplete markets (SIM) household model in both PE and GE. Starting from a nonlinear household solver,
 they build up to a third-order solution under aggregate uncertainty, then use
@@ -20,7 +20,7 @@ to implement many of our results with this model. Notebook 2 then introduces ana
 and uses its far greater speed to calculate more extensive second- and third-order results.
 Notebook 3 finally calculates the full third-order solution and uses it for simulation. Notebooks 1 and 2 do most of the sequence-space calculations manually inside the notebook for transparency, while notebook 3 introduces an interface where these calculations are done under the hood.
 
-The supplemental notebook A is separate from the main sequence, focusing on how well perturbation captures the effect of large fiscal shocks, and it can be read after notebook 1.
+The supplemental notebook A is separate from the main sequence, focusing on how well perturbation captures the effect of large fiscal shocks, and it can be read after notebook 1. (For related points, see also our [companion note](https://shade-econ.github.io/perturbation_accuracy_note.pdf).)
 
 ### [0. The smooth standard incomplete markets (SIM) model](https://github.com/shade-econ/higher-order/blob/main/0_smooth_sim.ipynb)
 
